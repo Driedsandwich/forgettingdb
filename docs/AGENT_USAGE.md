@@ -105,7 +105,7 @@ forgettingdb demo --out site/ --json
 {"html": "site/index.html", "data": "site/demo_data.json", "days": 1157, "members": 1000}
 ```
 
-Open `site/index.html` locally. The browser replays the embedded results from `examples/policy.toml`. In the standalone JSON, array index in `daily` is the day number. Each frame contains the UTC date, the three `street_counts`, the five `address_counts`, and cumulative notice and cancellation counts for the fade-and-erase run. The street exposure count includes held rows whose street is still present. Each member's `changes` contains pairs of day and address stage, starting on day zero.
+Open `site/index.html` locally. The browser replays the embedded results of the example policy (the package ships the same file as `examples/policy.toml`). In the standalone JSON, array index in `daily` is the day number. Each frame contains the UTC date, the three `street_counts`, the five `address_counts`, and cumulative notice and cancellation counts for the fade-and-erase run. The street exposure count includes held rows whose street is still present. Each member's `changes` contains pairs of day and address stage, starting on day zero.
 
 ### Handle errors
 

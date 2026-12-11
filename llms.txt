@@ -11,7 +11,7 @@ Run `forgettingdb describe --json` first. It returns `program`, `commands`, `err
 | `sweep` | `--db PATH --policy PATH` plus optional `--now` and `--notice-out PATH` | Object with counts, UTC time, and checkpoint status |
 | `status` | `--db PATH --policy PATH --subject ID` | Object with field levels, lifecycle dates, and the hold flag |
 | `exposure` | `--db PATH --policy PATH` | Object keyed by field with `detailed_count` and `levels` |
-| `demo` | `--out DIR` from the repository root | Object with `html`, `data`, `days`, and `members` |
+| `demo` | `--out DIR` | Object with `html`, `data`, `days`, and `members` |
 
 Use `--json` for one JSON value on stdout, including errors of the form `{"error": "...", "exit_code": 2}`. Exit codes are 0 for success, 1 for an operational error, and 2 for an argument or policy error.
 
