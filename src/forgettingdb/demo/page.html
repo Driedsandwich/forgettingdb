@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Forgetting DB</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #FEFEFE;
+    --ink: #020619;
+    --muted: #414957;
+    --rule: #9AA4B5;
+    --soft: #DCE3ED;
+    --street: #2053B5;
+    --city: #6A92DA;
+    --state: #BDD1F3;
+    --erased: #AFC6F0;
+    --hold: #B46E07;
+    --blue: #0045F0;
+    font: 15px/1.45 system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1440px; margin: auto; padding: 20px clamp(16px, 2.5vw, 36px) 24px; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1 { font-size: clamp(30px, 4.6vw, 60px); letter-spacing: -.055em; line-height: 1; }
+  h2 { font-size: clamp(22px, 2.35vw, 34px); letter-spacing: -.035em; line-height: 1.12; }
+  h3 { font-size: 22px; line-height: 1.15; letter-spacing: -.025em; }
+  button, summary, a, input { touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 7px 12px;
+    align-items: center;
+    padding-bottom: 17px;
+  }
+  .top p { grid-column: 1 / -1; font-size: 1.12rem; color: var(--muted); }
+  .repo, .play {
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    color: inherit;
+    background: var(--paper);
+    font: inherit;
+    font-weight: 750;
+    text-decoration: none;
+  }
+  .repo { padding: 8px 14px; white-space: nowrap; }
+  .repo:hover, .play:hover { background: #EDF2FC; }
+  .retention, .analysis, .bottom { border-top: 1px solid var(--rule); }
+  .retention { padding: 17px 0 19px; }
+  .retention h2 span { font-weight: 450; color: var(--muted); }
+  .timeline {
+    display: grid;
+    gap: 2px;
+    margin: 17px 0 30px;
+    padding-inline: 1px;
+    position: relative;
+  }
+  .band {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 66px;
+    font-size: clamp(15px, 2.2vw, 27px);
+    font-weight: 800;
+  }
+  .band:first-child { background: var(--street); }
+  .band:nth-child(2) { background: var(--city); }
+  .band:nth-child(3) { background: var(--state); }
+  .band:last-child { border: 2px solid var(--erased); }
+  .band:nth-child(-n+2) .band-label { background: var(--paper); padding-inline: 8px; }
+  .tick {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    transform: translateX(-45%);
+    font-size: 15px;
+    font-weight: 550;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .tick::before {
+    content: "";
+    position: absolute;
+    width: 1px;
+    height: 6px;
+    left: 45%;
+    bottom: 100%;
+    background: var(--ink);
+  }
+  .band:first-child .tick { transform: none; }
+  .band:first-child .tick::before { left: 0; }
+  .clock-note { text-align: center; color: var(--muted); }
+  .controls {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(8px, 1.4vw, 20px);
+    margin: 36px 0 2px;
+  }
+  .play { width: 46px; height: 42px; display: grid; place-items: center; cursor: pointer; }
+  .play[data-playing="false"] span {
+    width: 0; height: 0;
+    border-block: 9px solid transparent;
+    border-left: 14px solid var(--ink);
+    margin-left: 3px;
+  }
+  .play[data-playing="true"] span { width: 13px; height: 16px; border-inline: 4px solid var(--ink); }
+  .scrubber { position: relative; min-width: 0; }
+  .scrubber output {
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: clamp(44px, calc(10px + (100% - 20px) * var(--fraction)), calc(100% - 44px));
+    transform: translateX(-50%);
+    border: 1px solid var(--ink);
+    border-radius: 5px;
+    background: var(--paper);
+    padding: 1px 7px;
+    white-space: nowrap;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .scrubber output::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 4px);
+    width: 7px; height: 7px;
+    transform: translateY(-3px) rotate(45deg);
+    background: var(--paper);
+    border-right: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  .scrubber input {
+    display: block;
+    width: 100%;
+    appearance: none;
+    margin: 0;
+    height: 30px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .scrubber input::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 6px;
+    background: linear-gradient(to right, var(--street) var(--progress), var(--soft) var(--progress));
+  }
+  .scrubber input::-moz-range-track {
+    height: 8px; border-radius: 6px;
+    background: linear-gradient(to right, var(--street) var(--progress), var(--soft) var(--progress));
+  }
+  .scrubber input::-webkit-slider-thumb {
+    appearance: none; width: 20px; height: 20px; margin-top: -6px;
+    background: var(--ink); border: 2px solid var(--paper); border-radius: 50%;
+  }
+  .scrubber input::-moz-range-thumb {
+    width: 16px; height: 16px; border: 2px solid var(--paper);
+    background: var(--ink); border-radius: 50%;
+  }
+  .analysis {
+    display: grid;
+    grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+    gap: 20px;
+    padding: 17px 0;
+  }
+  .members { padding-left: 19px; border-left: 1px solid var(--rule); }
+  .plot { position: relative; margin: 8px 0 4px; }
+  canvas { display: block; width: 100%; height: 286px; }
+  .hover {
+    position: absolute;
+    z-index: 2;
+    max-width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    padding: 8px 10px;
+    box-shadow: 0 4px 12px #02061920;
+    pointer-events: none;
+  }
+  .hover dl { display: grid; grid-template-columns: auto auto; gap: 1px 10px; margin: 3px 0 0; }
+  .hover dd { margin: 0; font-weight: 750; text-align: right; }
+  .cohorts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 13px; margin: 12px 0; }
+  .cohort-inactive { grid-column: 1 / -1; }
+  .cohort h3 { font: 650 15px/1.2 system-ui, sans-serif; margin: 0 0 5px; }
+  .cohort h3 span { color: var(--muted); font-weight: 450; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6px, 1fr)); gap: 2px; }
+  .mark { display: inline-block; width: 12px; height: 12px; flex: none; }
+  .tiles .mark { width: min(100%, 8px); height: auto; aspect-ratio: 1; }
+  .mark[data-stage="street"] { background: var(--street); }
+  .mark[data-stage="city"] { background: var(--city); border-radius: 50%; }
+  .mark[data-stage="state"] { background: var(--state); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .mark[data-stage="erased"] { border: 1px solid var(--erased); }
+  .mark[data-stage="hold"] { background: var(--hold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .legend { display: flex; list-style: none; flex-wrap: wrap; gap: 3px 13px; padding: 0; margin: 0; }
+  .legend li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  summary { font-weight: 700; cursor: pointer; width: fit-content; }
+  table { width: 100%; border-collapse: collapse; margin-top: 7px; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--soft); padding: 5px; text-align: right; }
+  th:first-child { text-align: left; white-space: nowrap; }
+  th[scope="col"] { vertical-align: bottom; }
+  .bottom { display: grid; grid-template-columns: 1.05fr 1.25fr .82fr; padding-top: 17px; gap: 18px; }
+  .bottom > * + * { padding-left: 18px; border-left: 1px solid var(--rule); }
+  .notices { margin: 7px 0 0; }
+  .notices div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px; padding: 5px 0; }
+  .notices div + div { border-top: 1px solid var(--soft); }
+  .notices dd { margin: 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  pre {
+    margin: 8px 0 0;
+    padding: 9px 12px;
+    border: 1px solid var(--soft);
+    border-radius: 6px;
+    background: #F2F5FB;
+    font: 15px/1.4 ui-monospace, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .source p { margin-top: 7px; color: var(--muted); }
+  .sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  @media (max-width: 820px) {
+    .analysis, .bottom { grid-template-columns: minmax(0, 1fr); }
+    .members, .bottom > * + * { padding: 15px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 480px) {
+    main { padding-top: 14px; }
+    .repo { padding-inline: 9px; }
+    .band { min-height: 53px; }
+    .tick { font-size: 15px; }
+    .controls { grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; }
+    .play { grid-column: 1; grid-row: 1 / 3; }
+    .scrubber { grid-column: 2; grid-row: 1; }
+    .range-start, .range-end { grid-column: 2; grid-row: 2; }
+    .range-end { justify-self: end; }
+    canvas { height: 277px; }
+    .cohort h3 span { white-space: nowrap; }
+    th, td { padding-inline: 3px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top" id="repo">
+    <h1>Forgetting DB</h1>
+    <a class="repo" href="https://github.com/Driedsandwich/forgettingdb">Open repo</a>
+    <p>Addresses lose precision over time for inactive members, until scheduled deletion.</p>
+  </header>
+
+  <section class="retention" aria-labelledby="retention-title">
+    <h2 id="retention-title">Three-year retention <span>(inactive members)</span></h2>
+    <div class="timeline" id="timeline" aria-label="Address retention stages"></div>
+    <p class="clock-note">Each member's clock starts on the last day they used the app — active members keep full detail.</p>
+    <div class="controls">
+      <button type="button" id="play" class="play" data-playing="false" aria-label="Play simulation" title="Play simulation"><span aria-hidden="true"></span></button>
+      <span class="range-start">Day 0</span>
+      <div class="scrubber" id="scrubber">
+        <label class="sr" for="day">Simulation day</label>
+        <input id="day" type="range" min="0" step="1" aria-describedby="range-help">
+        <output id="day-label" for="day" aria-hidden="true"></output>
+      </div>
+      <span class="range-end" id="last-label"></span>
+      <span id="range-help" class="sr">Left and right arrows move one day. Page Up and Page Down move 30 days.</span>
+    </div>
+  </section>
+
+  <div class="analysis">
+    <section aria-labelledby="plot-title">
+      <h2 id="plot-title">Street-level addresses exposed if leaked on day N</h2>
+      <figure class="plot" id="plot">
+        <canvas id="chart" role="img" aria-labelledby="plot-title" aria-describedby="chart-summary"></canvas>
+        <figcaption class="sr" id="chart-summary"></figcaption>
+        <div class="hover" id="hover" hidden aria-hidden="true">
+          <strong id="hover-day"></strong>
+          <dl id="hover-values"></dl>
+        </div>
+      </figure>
+      <details>
+        <summary>Show as table</summary>
+        <table>
+          <thead><tr><th scope="col">Day</th><th scope="col">Keep everything</th><th scope="col">Erase at 3 years only</th><th scope="col">Forgetting DB (fade + erase)</th></tr></thead>
+          <tbody id="milestones"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="members" aria-labelledby="members-title">
+      <h2 id="members-title"></h2>
+      <div class="cohorts" id="cohorts"></div>
+      <ul class="legend" id="legend"></ul>
+    </section>
+  </div>
+
+  <footer class="bottom">
+    <section aria-labelledby="notices-title">
+      <h3 id="notices-title">Deletion notices</h3>
+      <dl class="notices">
+        <div><dt>48-hour erase notices sent so far</dt><dd id="notices-sent"></dd></div>
+        <div><dt>Came back after notice — erase cancelled</dt><dd id="notices-cancelled"></dd></div>
+      </dl>
+    </section>
+    <section aria-labelledby="policy-title">
+      <h3 id="policy-title">TOML policy excerpt</h3>
+      <pre id="policy"></pre>
+    </section>
+    <section class="source" aria-labelledby="source-title">
+      <h3 id="source-title">Not legal advice</h3>
+      <p>Source: India, Digital Personal Data Protection Rules, 2025, Rule 8 and Third Schedule.</p>
+    </section>
+  </footer>
+  <noscript>This page needs JavaScript to replay the embedded simulation.</noscript>
+</main>
+<script id="demo-data" type="application/json"><!-- DEMO DATA --></script>
+<script>
+"use strict";
+const byId = (id) => document.getElementById(id);
+const data = JSON.parse(byId("demo-data").textContent);
+const last = data.daily.length - 1;
+const format = new Intl.NumberFormat("en");
+const dayLabel = (day) => `Day ${format.format(day)}`;
+const stages = {street: "Street", city: "City", state: "State", erased: "Erased", hold: "Legal hold"};
+const series = [
+  {id: "keep", name: "Keep everything", lines: ["Keep everything"], color: "#545762", width: 2, dash: []},
+  {id: "erase_only", name: "Erase at 3 years only", lines: ["Erase at 3 years", "only"], color: "#C46C17", width: 2, dash: [6, 4]},
+  {id: "fade_erase", name: "Forgetting DB (fade + erase)", lines: ["Forgetting DB", "(fade + erase)"], color: "#0045F0", width: 4, dash: []},
+];
+
+function element(tag, text = "") {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  return item;
+}
+
+const timeline = byId("timeline");
+const starts = data.retention_days;
+timeline.style.gridTemplateColumns = starts.slice(1)
+  .map((day, index) => `minmax(0, ${day - starts[index]}fr)`)
+  .concat("clamp(68px, 11vw, 136px)").join(" ");
+for (const [index, label] of ["Street", "City", "State", "Deleted"].entries()) {
+  const band = element("div");
+  band.className = "band";
+  const name = element("span", label);
+  name.className = "band-label";
+  const tick = element("span", dayLabel(starts[index]));
+  tick.className = "tick";
+  band.append(name, tick);
+  timeline.append(band);
+}
+
+function marker(stage) {
+  const mark = element("span");
+  mark.className = "mark";
+  mark.dataset.stage = stage;
+  mark.setAttribute("aria-hidden", "true");
+  return mark;
+}
+
+for (const [stage, label] of Object.entries(stages)) {
+  const item = element("li");
+  item.append(marker(stage), stage === "hold" ? "Legal hold — kept unchanged" : label);
+  byId("legend").append(item);
+}
+
+byId("members-title").textContent = `${format.format(data.members.length)} members`;
+const grids = new Map();
+for (const group of data.groups) {
+  const cohort = element("section");
+  cohort.className = `cohort cohort-${group.id}`;
+  const heading = element("h3", `${group.label} `);
+  heading.append(element("span", `(${group.count})`));
+  const grid = element("div");
+  grid.className = "tiles";
+  grid.setAttribute("role", "img");
+  cohort.append(heading, grid);
+  byId("cohorts").append(cohort);
+  grids.set(group.id, {grid, group, counts: {}});
+}
+const memberMarks = data.members.map((member) => {
+  const mark = marker("");
+  const cohort = grids.get(member.group);
+  cohort.grid.append(mark);
+  return {member, mark, cohort};
+});
+
+for (const day of data.milestone_days) {
+  const row = element("tr");
+  const label = element("th", dayLabel(day));
+  label.scope = "row";
+  label.title = data.daily[day].date;
+  row.append(label, ...series.map(({id}) => element("td", format.format(data.daily[day].street_counts[id]))));
+  byId("milestones").append(row);
+}
+byId("policy").textContent = data.policy_excerpt;
+byId("last-label").textContent = dayLabel(last);
+
+const canvas = byId("chart");
+const chart = canvas.getContext("2d");
+const range = byId("day");
+const play = byId("play");
+const hover = byId("hover");
+const hoverValues = series.map(({name}) => {
+  const value = element("dd");
+  byId("hover-values").append(element("dt", name), value);
+  return value;
+});
+const topCount = data.members.length;
+let bounds;
+let day = Math.round(starts[starts.length - 1] / 2);
+let timer = null;
+range.max = last;
+
+function fitLabels(labels, min, max, gap) {
+  labels.sort((a, b) => a.y - b.y);
+  for (let index = 0; index < labels.length; index++) {
+    const prev = labels[index - 1];
+    labels[index].at = Math.max(labels[index].y, prev ? prev.at + gap : min);
+  }
+  let limit = max;
+  for (const label of labels.slice().reverse()) {
+    label.at = Math.min(label.at, limit);
+    limit = label.at - gap;
+  }
+}
+
+function line(x1, y1, x2, y2, color) {
+  chart.strokeStyle = color;
+  chart.beginPath();
+  chart.moveTo(x1, y1);
+  chart.lineTo(x2, y2);
+  chart.stroke();
+}
+
+function resizeChart() {
+  const {width, height} = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  chart.setTransform(ratio, 0, 0, ratio, 0, 0);
+  chart.font = "600 15px system-ui";
+  const labelWidth = Math.max(...series.flatMap(({lines}) => lines.map((part) => chart.measureText(part).width)));
+  const right = width - labelWidth - 24;
+  chart.font = "15px system-ui";
+  const left = chart.measureText(format.format(topCount)).width + 10;
+  const top = 24;
+  const bottom = height - 47;
+  const x = (n) => left + n / last * (right - left);
+  const y = (value) => bottom - value / topCount * (bottom - top);
+  const paths = series.map(({id}) => {
+    const path = new Path2D();
+    let previous = data.daily[0].street_counts[id];
+    path.moveTo(x(0), y(previous));
+    for (let index = 1; index <= last; index++) {
+      const next = data.daily[index].street_counts[id];
+      if (next === previous && index !== last) continue;
+      path.lineTo(x(index), y(previous));
+      path.lineTo(x(index), y(next));
+      previous = next;
+    }
+    return path;
+  });
+  bounds = {width, height, left, right, top, bottom, x, y, paths};
+  drawChart();
+}
+
+function drawChart() {
+  const {width, height, left, right, top, bottom, x, y, paths} = bounds;
+  const values = data.daily[day].street_counts;
+  const ink = "#020619";
+  chart.clearRect(0, 0, width, height);
+  chart.textBaseline = "middle";
+  chart.font = "15px system-ui";
+  chart.lineWidth = 1;
+  chart.textAlign = "right";
+  chart.fillStyle = ink;
+  for (let part = 0; part <= 5; part++) {
+    const value = topCount * part / 5;
+    line(left - 4, y(value), right, y(value), part === 0 ? "#414957" : "#DCE3ED");
+    chart.fillText(format.format(value), left - 7, y(value));
+  }
+  line(left, top, left, bottom, "#414957");
+  chart.textAlign = "center";
+  const chartTicks = data.milestone_days.slice(0, -1);
+  for (const tick of chartTicks) {
+    line(x(tick), bottom, x(tick), bottom + 5, "#414957");
+    chart.fillText(width < 485 ? format.format(tick) : dayLabel(tick), x(tick), bottom + 16);
+  }
+  line(right, bottom, right, bottom + 5, "#414957");
+  chart.fillText(dayLabel(last), right, bottom + 35);
+
+  for (const [index, item] of series.entries()) {
+    chart.lineWidth = item.width;
+    chart.strokeStyle = item.color;
+    chart.setLineDash(item.dash);
+    chart.stroke(paths[index]);
+  }
+  chart.lineWidth = 1;
+  chart.setLineDash([4, 4]);
+  line(x(day), top - 10, x(day), bottom, "#414957");
+  chart.setLineDash([]);
+
+  const endLabels = series.map((item) => ({item, y: y(data.daily[last].street_counts[item.id])}));
+  fitLabels(endLabels, top + 5, bottom - 7, 38);
+  chart.textAlign = "left";
+  chart.font = "600 15px system-ui";
+  for (const {item, y: anchor, at} of endLabels) {
+    line(right + 1, anchor, right + 10, at, item.color);
+    line(right + 10, at, right + 18, at, item.color);
+    item.lines.forEach((part, index) => {
+      chart.fillStyle = ink;
+      chart.fillText(part, right + 21, at + (index - (item.lines.length - 1) / 2) * 16);
+    });
+  }
+
+  const current = series.map((item) => ({item, y: y(values[item.id])}));
+  fitLabels(current, top + 2, bottom - 12, 25);
+  const cursorX = x(day);
+  const tagLeft = cursorX > (left + right) / 2 ? cursorX - 54 : cursorX + 7;
+  for (const {item, y: anchor, at} of current) {
+    line(cursorX, anchor, tagLeft + (tagLeft < cursorX ? 47 : 0), at, item.color);
+    chart.fillStyle = item.color;
+    chart.beginPath();
+    chart.arc(cursorX, anchor, 4, 0, Math.PI * 2);
+    chart.fill();
+    chart.fillStyle = "#FEFEFE";
+    chart.fillRect(tagLeft, at - 10, 47, 20);
+    chart.strokeStyle = item.color;
+    chart.strokeRect(tagLeft, at - 10, 47, 20);
+    chart.textAlign = "center";
+    chart.fillStyle = ink;
+    chart.fillText(format.format(values[item.id]), tagLeft + 23.5, at);
+  }
+}
+
+function render(dayNumber) {
+  day = Math.max(0, Math.min(last, dayNumber));
+  const frame = data.daily[day];
+  range.value = day;
+  range.setAttribute("aria-valuetext", `${dayLabel(day)}, ${frame.date}`);
+  byId("day-label").textContent = dayLabel(day);
+  const scrubber = byId("scrubber");
+  scrubber.style.setProperty("--fraction", day / last);
+  scrubber.style.setProperty("--progress", `${100 * day / last}%`);
+  byId("notices-sent").textContent = format.format(frame.notices_sent);
+  byId("notices-cancelled").textContent = format.format(frame.notices_cancelled);
+  byId("chart-summary").textContent = `${dayLabel(day)}. ` + series.map(({id, name}) =>
+    `${name}: ${format.format(frame.street_counts[id])}`).join(". ");
+  for (const cohort of grids.values()) {
+    cohort.counts = Object.fromEntries(Object.keys(stages).map((stage) => [stage, 0]));
+  }
+  for (const {member, mark, cohort} of memberMarks) {
+    let stage = member.changes[0][1];
+    for (const [changed, next] of member.changes) {
+      if (changed > day) break;
+      stage = next;
+    }
+    cohort.counts[stage]++;
+    if (mark.dataset.stage !== stage) {
+      mark.dataset.stage = stage;
+      mark.title = `${member.label} · ${stages[stage]}`;
+    }
+  }
+  for (const {grid, group, counts} of grids.values()) {
+    grid.setAttribute("aria-label", `${group.label}. ` + Object.entries(stages)
+      .map(([stage, label]) => `${label}: ${counts[stage]}`).join(". "));
+  }
+  if (bounds) drawChart();
+}
+
+function stop() {
+  window.clearInterval(timer);
+  timer = null;
+  play.dataset.playing = "false";
+  play.title = "Play simulation";
+  play.setAttribute("aria-label", play.title);
+}
+play.addEventListener("click", () => {
+  if (timer !== null) {
+    stop();
+    return;
+  }
+  if (day === last) render(0);
+  play.dataset.playing = "true";
+  play.title = "Pause simulation";
+  play.setAttribute("aria-label", play.title);
+  timer = window.setInterval(() => {
+    render(day + 1);
+    if (day === last) stop();
+  }, 24);
+});
+
+range.addEventListener("input", () => {
+  stop();
+  render(Number(range.value));
+});
+range.addEventListener("keydown", (event) => {
+  const offsets = {ArrowLeft: -1, ArrowRight: 1, PageDown: -30, PageUp: 30};
+  if (!Object.hasOwn(offsets, event.key)) return;
+  event.preventDefault();
+  stop();
+  render(day + offsets[event.key]);
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  const {left, right, width} = bounds;
+  const box = canvas.getBoundingClientRect();
+  const x = event.clientX - box.left;
+  if (x < left || x > right) {
+    hover.hidden = true;
+    return;
+  }
+  const pointed = Math.round((x - left) / (right - left) * last);
+  byId("hover-day").textContent = `${dayLabel(pointed)} · ${data.daily[pointed].date}`;
+  series.forEach(({id}, index) => {
+    hoverValues[index].textContent = format.format(data.daily[pointed].street_counts[id]);
+  });
+  hover.hidden = false;
+  hover.style.left = `${Math.max(0, Math.min(x + 12, width - hover.offsetWidth))}px`;
+  hover.style.top = `${Math.max(0, event.clientY - box.top - hover.offsetHeight - 9)}px`;
+});
+canvas.addEventListener("pointerleave", () => { hover.hidden = true; });
+new ResizeObserver(resizeChart).observe(canvas);
+render(day);
+resizeChart();
+</script>
+</body>
+</html>

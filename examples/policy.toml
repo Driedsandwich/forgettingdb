@@ -1,19 +1,19 @@
 [policy]
 table = "members"
 subject_key = "member_id"
-commencement = "2027-05-13"   # 例。施行日の読みは作る側が決める
-min_retention = "1y"           # Rule 8(3) の読み：最後の処理から 1 年（暦）より前には薄めも消しもしない
-log_retention = "1y"           # 処理の記録を残す期間（1 年より短い設定は拒む）
+commencement = "2027-05-13"   # Example date; decide your own reading of Rule 1(4).
+min_retention = "1y"           # Rule 8(3) reading: nothing fades or is erased within 1 calendar year of the last processing.
+log_retention = "1y"           # How long processing logs are kept (shorter than 1 year is rejected).
 
 [[fields.address]]
 after = "1y"
 action = "drop_columns"
-columns = ["street"]           # 番地を消して市までに
+columns = ["street"]           # Drop the street; keep city, state and PIN code.
 
 [[fields.address]]
 after = "2y"
 action = "drop_columns"
-columns = ["city", "pincode"]  # 州までに
+columns = ["city", "pincode"]  # Keep state only.
 
 [[fields.birth_date]]
 after = "1y"

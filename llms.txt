@@ -1,0 +1,21 @@
+# Forgetting DB
+
+Forgetting DB applies a calendar-based data-retention policy to an existing SQLite application table. It can reduce field precision, record advance erasure notices, and erase eligible data. Application code records use and rights events with `FadeStore.touch`. A legal hold keeps the affected row unchanged.
+
+Run `forgettingdb describe --json` first. It returns `program`, `commands`, `error_schema`, and `exit_codes`. Each command has `arguments` and `output_schema`. For a source checkout, set `PYTHONPATH=src` and use `python3 -m forgettingdb` in place of `forgettingdb`.
+
+| Command | Main options | Successful JSON |
+| --- | --- | --- |
+| `check-policy` | `--policy PATH` | `{"valid": true}` |
+| `preview` | `--db PATH --policy PATH --days N` | Array of projected events with dates and rule references |
+| `sweep` | `--db PATH --policy PATH` plus optional `--now` and `--notice-out PATH` | Object with counts, UTC time, and checkpoint status |
+| `status` | `--db PATH --policy PATH --subject ID` | Object with field levels, lifecycle dates, and the hold flag |
+| `exposure` | `--db PATH --policy PATH` | Object keyed by field with `detailed_count` and `levels` |
+| `demo` | `--out DIR` from the repository root | Object with `html`, `data`, `days`, and `members` |
+
+Use `--json` for one JSON value on stdout, including errors of the form `{"error": "...", "exit_code": 2}`. Exit codes are 0 for success, 1 for an operational error, and 2 for an argument or policy error.
+
+- [Agent integration and captured JSON examples](docs/AGENT_USAGE.md)
+- [Example TOML policy](examples/policy.toml)
+
+Forgetting DB is not legal advice or a compliance guarantee. It applies changes to the configured SQLite table. Erasure of copies, backups, and application exports is outside its scope. Integrate and monitor your notice delivery separately.

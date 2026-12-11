@@ -101,6 +101,7 @@ _PREVIEW = {"type": "array", "items": _object({
 }, optional=("field", "from_level", "to_level"))}
 _EXPOSURE = _mapping(_object({"detailed_count": _COUNT, "levels": _mapping(_COUNT)}))
 _CHECK = _object({"valid": {"const": True}})
+_DEMO = _object({"html": _STRING, "data": _STRING, "days": _COUNT, "members": _COUNT})
 _ERROR = _object({"error": _STRING, "exit_code": {"enum": [1, 2]}})
 _DESCRIBE = _object({
     "program": _STRING, "exit_codes": _mapping(_STRING), "error_schema": {"type": "object"},
@@ -130,6 +131,9 @@ _COMMANDS = {
     "exposure": ("Count active subjects by level and count level-zero subjects with a value.",
                  (_DB, _POLICY), _EXPOSURE),
     "check-policy": ("Validate the TOML policy without opening a database.", (_POLICY,), _CHECK),
+    "demo": ("Run the example demo and build an offline HTML page.", (
+        _Argument("--out", "Directory for index.html and demo_data.json.", _STRING, Path, required=True),
+    ), _DEMO),
     "describe": ("Describe the CLI for automated callers.", (), _DESCRIBE),
 }
 
@@ -180,6 +184,10 @@ def _run(args: argparse.Namespace) -> object:
     if args.command == "check-policy":
         load_policy(args.policy)
         return {"valid": True}
+    if args.command == "demo":
+        from .demo import write_demo
+
+        return write_demo(args.out)
     if args.command == "sweep":
         notice = _file_notice(args.notice_out) if args.notice_out is not None else None
         with FadeStore.open(args.db, args.policy, on_notice=notice) as store:

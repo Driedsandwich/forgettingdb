@@ -165,7 +165,7 @@ class PolicyAndCliTests(SQLiteFixture):
         code, manifest = self.command("describe")
         self.assertEqual(code, 0)
         commands = {entry["name"]: entry for entry in manifest["commands"]}
-        self.assertEqual(set(commands), {"sweep", "status", "preview", "exposure", "check-policy", "describe"})
+        self.assertEqual(set(commands), {"sweep", "status", "preview", "exposure", "check-policy", "demo", "describe"})
         self.assertEqual(set(manifest["exit_codes"]), {"0", "1", "2"})
         self.assertEqual(set(commands["sweep"]["notice_output_schema"]["required"]), {"subject_id", "erase_at"})
         self.assertEqual(self.command("check-policy", "--policy", str(self.policy)), (0, {"valid": True}))
