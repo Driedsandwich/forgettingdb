@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forgettingdb"
+version = "0.1.0"
+description = "Calendar-based fading and erasure for personal data in SQLite."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+forgettingdb = "forgettingdb.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

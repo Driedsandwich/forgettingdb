@@ -1,0 +1,62 @@
+{
+  "python_version": "3.15.2",
+  "sqlite_version": "3.54.1",
+  "marker_found": {
+    "delete": {
+      "enabled": {
+        "pragma_secure_delete": 1,
+        "baseline": {
+          "database": true,
+          "wal": false
+        },
+        "after_fade": {
+          "database": false,
+          "wal": false
+        }
+      },
+      "control": {
+        "pragma_secure_delete": 0,
+        "baseline": {
+          "database": true,
+          "wal": false
+        },
+        "after_fade": {
+          "database": true,
+          "wal": false
+        }
+      }
+    },
+    "wal": {
+      "enabled": {
+        "pragma_secure_delete": 1,
+        "baseline": {
+          "database": true,
+          "wal": true
+        },
+        "after_fade": {
+          "database": false,
+          "wal": false
+        },
+        "after_truncate_checkpoint": {
+          "database": false,
+          "wal": false
+        }
+      },
+      "control": {
+        "pragma_secure_delete": 0,
+        "baseline": {
+          "database": true,
+          "wal": true
+        },
+        "after_fade": {
+          "database": true,
+          "wal": false
+        },
+        "after_truncate_checkpoint": {
+          "database": true,
+          "wal": false
+        }
+      }
+    }
+  }
+}

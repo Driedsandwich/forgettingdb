@@ -1,0 +1,32 @@
+[policy]
+table = "members"
+subject_key = "member_id"
+commencement = "2027-05-13"   # 例。施行日の読みは作る側が決める
+min_retention = "1y"           # Rule 8(3) の読み：最後の処理から 1 年（暦）より前には薄めも消しもしない
+log_retention = "1y"           # 処理の記録を残す期間（1 年より短い設定は拒む）
+
+[[fields.address]]
+after = "1y"
+action = "drop_columns"
+columns = ["street"]           # 番地を消して市までに
+
+[[fields.address]]
+after = "2y"
+action = "drop_columns"
+columns = ["city", "pincode"]  # 州までに
+
+[[fields.birth_date]]
+after = "1y"
+action = "truncate_date"
+to = "year"
+
+[[fields.spend_inr]]
+after = "1y"
+action = "bucket"
+width = 1000
+
+[erase]
+after = "3y"
+notice_hours = 48
+exempt_columns = ["member_id", "account_login_id", "wallet_token_balance"]
+legal_hold_column = "legal_hold"
