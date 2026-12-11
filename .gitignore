@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+.DS_Store
+_context/
