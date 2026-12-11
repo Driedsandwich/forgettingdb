@@ -1,0 +1,40 @@
+# Example: an e-commerce platform (Third Schedule, item 1).
+# Not legal advice. The fade steps are an engineering choice; only the 3-year erase comes from Rule 8.
+[policy]
+table = "customers"
+subject_key = "customer_id"
+commencement = "2027-05-13"   # Example date; decide your own reading of Rule 1(4).
+min_retention = "1y"          # Nothing fades or is erased within 1 year of the last processing (Rule 8(3) reading).
+log_retention = "1y"
+
+[[fields.shipping_address]]
+after = "1y"
+action = "drop_columns"
+columns = ["street", "landmark"]   # Keep city, state and PIN code.
+
+[[fields.shipping_address]]
+after = "2y"
+action = "drop_columns"
+columns = ["city", "pincode"]      # Keep state only.
+
+[[fields.phone]]
+after = "1y"
+action = "keep_prefix"
+n = 4                              # Keep the first 4 digits, drop the rest.
+
+[[fields.birth_date]]
+after = "1y"
+action = "truncate_date"
+to = "year"
+
+[[fields.lifetime_spend_inr]]
+after = "1y"
+action = "bucket"
+width = 5000
+
+[erase]
+after = "3y"
+notice_hours = 48
+# Account access and platform-issued virtual tokens are outside the erase purpose in the Third Schedule.
+exempt_columns = ["customer_id", "account_login_id", "wallet_token_balance"]
+legal_hold_column = "legal_hold"

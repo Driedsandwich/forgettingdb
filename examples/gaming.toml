@@ -1,0 +1,34 @@
+# Example: an online gaming intermediary (Third Schedule, item 2).
+# Not legal advice. The fade steps are an engineering choice; only the 3-year erase comes from Rule 8.
+[policy]
+table = "players"
+subject_key = "player_id"
+commencement = "2027-05-13"   # Example date; decide your own reading of Rule 1(4).
+min_retention = "1y"
+log_retention = "1y"
+
+[[fields.last_ip]]
+after = "1y"
+action = "drop_columns"
+columns = ["last_ip"]
+
+[[fields.device]]
+after = "1y"
+action = "drop_columns"
+columns = ["device_id"]            # Keep device_model for fraud analytics.
+
+[[fields.birth_date]]
+after = "1y"
+action = "truncate_date"
+to = "year"                        # Age checks still work at year precision.
+
+[[fields.deposit_total_inr]]
+after = "1y"
+action = "bucket"
+width = 10000
+
+[erase]
+after = "3y"
+notice_hours = 48
+exempt_columns = ["player_id", "account_login_id", "in_game_coin_balance"]
+legal_hold_column = "legal_hold"
