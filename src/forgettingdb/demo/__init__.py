@@ -17,7 +17,7 @@ from .roster import GROUPS, Activity, make_roster
 
 DAY = timedelta(days=1)
 STAGES = ("street", "city", "state", "erased", "hold")
-POLICY_PATH = Path("examples/policy.toml")
+POLICY_PATH = Path(__file__).with_name("policy.toml")  # Packaged copy of examples/policy.toml.
 SECTION = re.compile(r"(?m)^[ \t]*(\[\[[^\]\n]+\]\]|\[[^\]\n]+\])[ \t]*(?:#[^\n]*)?$")
 
 
@@ -156,8 +156,7 @@ def _simulate(policy_path: Path) -> dict:
 
 def write_demo(out: Path) -> dict[str, str | int]:
     """Write the example policy's simulation as JSON and as a standalone HTML page."""
-    policy_path = POLICY_PATH if POLICY_PATH.is_file() else Path(__file__).resolve().parents[3] / POLICY_PATH
-    data = _simulate(policy_path)
+    data = _simulate(POLICY_PATH)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c") + "\n"
     template = Path(__file__).with_name("page.html").read_text(encoding="utf-8")
     page = template.replace("<!-- DEMO DATA -->", payload, 1)

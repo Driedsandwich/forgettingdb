@@ -83,6 +83,10 @@ def reference(roster):
 
 
 class DemoTests(unittest.TestCase):
+    def test_09_packaged_policy_matches_example(self):
+        packaged = ROOT / "src" / "forgettingdb" / "demo" / "policy.toml"
+        self.assertEqual(packaged.read_bytes(), (ROOT / "examples" / "policy.toml").read_bytes())
+
     def test_09_daily_simulation_matches_independent_calendar_count(self):
         roster = make_roster()
         self.assertEqual(roster, make_roster())

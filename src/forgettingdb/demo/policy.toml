@@ -1,0 +1,32 @@
+[policy]
+table = "members"
+subject_key = "member_id"
+commencement = "2027-05-13"   # Example date; decide your own reading of Rule 1(4).
+min_retention = "1y"           # Rule 8(3) reading: nothing fades or is erased within 1 calendar year of the last processing.
+log_retention = "1y"           # How long processing logs are kept (shorter than 1 year is rejected).
+
+[[fields.address]]
+after = "1y"
+action = "drop_columns"
+columns = ["street"]           # Drop the street; keep city, state and PIN code.
+
+[[fields.address]]
+after = "2y"
+action = "drop_columns"
+columns = ["city", "pincode"]  # Keep state only.
+
+[[fields.birth_date]]
+after = "1y"
+action = "truncate_date"
+to = "year"
+
+[[fields.spend_inr]]
+after = "1y"
+action = "bucket"
+width = 1000
+
+[erase]
+after = "3y"
+notice_hours = 48
+exempt_columns = ["member_id", "account_login_id", "wallet_token_balance"]
+legal_hold_column = "legal_hold"
