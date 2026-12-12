@@ -303,5 +303,5 @@ All code was written during the build window by AI coding agents:
 
 - **OpenAI Codex** wrote the implementation, tests and demo page from written specifications.
 - **Anthropic's Claude** wrote those specifications, reviewed every change, ran the tests on macOS and made smaller fixes itself: the WAL checkpoint in `sweep`, shipping the demo policy inside the package, the demo page's wording and readability fixes, and translation of code comments into English.
-- **ChatGPT** prepared drafts of the README, the submission text and the video captions; Claude edited them against the code and test results.
-- **The demo video** was assembled by Claude with scripts from screen recordings of the demo page and real terminal output. It has captions and no voice.
+- **ChatGPT** prepared drafts of the README and the submission text; Claude edited them against the code and test results.
+- **The demo video** was assembled by Claude with scripts from screen recordings of the demo page and real terminal output. Claude wrote the captions, using a ChatGPT caption draft as one input. The video has captions and no voice.
