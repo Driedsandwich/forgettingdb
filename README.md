@@ -279,6 +279,8 @@ At 1,920, 1,045 and 390 px wide the page has no horizontal overflow and no text 
 - The intermediate fade schedule and example commencement date are configuration choices, not legal determinations. Assess purposes, thresholds, retention obligations and exemptions for the intended use.
 - `on_notice` relies on the application's delivery callback reporting truthfully whether it sent the notice. CLI notice output to a JSON-lines file or audit log does not by itself deliver a message to a person.
 - A checkpoint result of `busy` must not be described as completed cleanup. The forensic checks concern the unique marker in the checked SQLite files.
+- Dropping the street still leaves city, state and PIN code, which can narrow down a person when combined with other data. The street-level count measures one kind of exposure; it is not a measure of anonymity.
+- The forensic checks cover the main database file and its `-wal` file. They do not cover backups, other copies, full-text-search shadow tables, or the storage device below the file system.
 - Audit logs omit old values and are purged according to `log_retention`; they are not an indefinitely retained history.
 
 ## Not legal advice
