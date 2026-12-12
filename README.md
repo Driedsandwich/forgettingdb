@@ -24,7 +24,7 @@ Rule 8(1) and the Third Schedule set a three-year erasure period for data that t
 
 The three-year period runs from the latest of three dates: the user's last approach to the platform for that purpose (the demo treats each visit as one), their last exercise of a data right, or commencement of the Rules. Retention required by another law is an exception. Letting users access their account and use virtual tokens issued by the platform are not among the listed purposes, so this schedule does not reach data kept only for those.
 
-Rule 8(2) requires informing the user at least 48 hours before erasure, allowing login or other contact before the deadline. Rule 8(3) requires processing logs to be retained for at least one year.
+Rule 8(2) requires telling the user, at least 48 hours before the erasure period ends, that the data will be erased unless they log in, otherwise contact the platform for that purpose, or exercise their rights. Rule 8(3) requires the personal data, associated traffic data and other logs of processing for the purposes listed in its Seventh Schedule to be kept for at least one year from the processing.
 
 Keeping every detail until an erasure deadline leaves an earlier exposure problem: a database leak can still reveal inactive members' full street addresses. The example forgetting schedule adds intermediate steps:
 
@@ -62,7 +62,7 @@ After `python3 -m pip install .`, the same commands run as `forgettingdb check-p
 
 ## Rules in TOML
 
-Rule 8(3) asks for processing logs to be kept for at least one year. The example adds its own one-year floor, `min_retention = "1y"`: nothing in a member's row fades or is erased within one calendar year of the last time that member's data was processed. This floor is a cautious design choice prompted by Rule 8(3), not a requirement of it. The intermediate fade steps are engineering choices too.
+Rule 8(3) asks for personal data and logs of processing for its listed purposes to be kept for at least one year. The example adds its own one-year floor, `min_retention = "1y"`: nothing in a member's row fades or is erased within one calendar year of the last time that member's data was processed. This floor is a cautious design choice prompted by Rule 8(3), not a requirement of it. The intermediate fade steps are engineering choices too.
 
 The demo replays `examples/policy.toml`. The package ships an identical copy so that `demo` also works after `pip install`, and a test checks that the two files match:
 
@@ -282,6 +282,7 @@ At 1,920, 1,045 and 390 px wide the page has no horizontal overflow and no text 
 - Dropping the street still leaves city, state and PIN code, which can narrow down a person when combined with other data. The street-level count measures one kind of exposure; it is not a measure of anonymity.
 - The forensic checks cover the main database file and its `-wal` file. They do not cover backups, other copies, full-text-search shadow tables, or the storage device below the file system.
 - Audit logs omit old values and are purged according to `log_retention`; they are not an indefinitely retained history.
+- If a notice is first sent less than 48 hours before the erasure date, erasure waits until 48 hours after it was sent. The notice still comes before erasure, but it is late against the 48-hour lead time.
 
 ## Not legal advice
 
