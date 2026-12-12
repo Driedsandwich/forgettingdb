@@ -164,7 +164,7 @@ The callback signature is `on_notice(subject_id, erase_at)`. Return a truthy val
 
 `touch(subject_id, kind)` accepts `"login"`, `"use"` or `"rights"`; it records the user's return and cancels a pending notice cycle. `processed(subject_id)` records the application's own processing without moving the activity clock.
 
-The opening signature is `FadeStore.open(db_path, policy_path, clock=None, on_notice=None, journal_mode="delete")`. Other entry points are `sweep(now=None)`, `status(subject_id)`, `preview(days)`, `exposure()`, `close()`, `load_policy(path)` and `PolicyError`.
+The opening signature is `FadeStore.open(db_path, policy_path, clock=None, on_notice=None, journal_mode="delete", *, read_only=False)`. Other entry points are `sweep(now=None)`, `status(subject_id)`, `preview(days, now=None)`, `exposure()`, `close()`, `load_policy(path)` and `PolicyError`.
 
 ## Use from AI agents
 
