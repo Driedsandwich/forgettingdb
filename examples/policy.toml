@@ -6,14 +6,17 @@ min_retention = "1y"           # Rule 8(3) reading: nothing fades or is erased w
 log_retention = "1y"           # How long processing logs are kept (shorter than 1 year is rejected).
 
 [[fields.address]]
+# After 1 year: drop the street;
+# keep city, state and pincode.
 after = "1y"
 action = "drop_columns"
-columns = ["street"]           # Drop the street; keep city, state and PIN code.
+columns = ["street"]
 
 [[fields.address]]
+# After 2 years: keep state only.
 after = "2y"
 action = "drop_columns"
-columns = ["city", "pincode"]  # Keep state only.
+columns = ["city", "pincode"]
 
 [[fields.birth_date]]
 after = "1y"

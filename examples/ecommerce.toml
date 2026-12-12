@@ -10,7 +10,7 @@ log_retention = "1y"
 [[fields.shipping_address]]
 after = "1y"
 action = "drop_columns"
-columns = ["street", "landmark"]   # Keep city, state and PIN code.
+columns = ["street", "landmark"]   # Keep city, state and pincode.
 
 [[fields.shipping_address]]
 after = "2y"

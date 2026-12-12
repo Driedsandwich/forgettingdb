@@ -188,13 +188,17 @@
   .cohort-inactive { grid-column: 1 / -1; }
   .cohort h3 { font: 650 15px/1.2 system-ui, sans-serif; margin: 0 0 5px; }
   .cohort h3 span { color: var(--muted); font-weight: 450; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6px, 1fr)); gap: 2px; }
-  .mark { display: inline-block; width: 12px; height: 12px; flex: none; }
-  .tiles .mark { width: min(100%, 8px); height: auto; aspect-ratio: 1; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9px, 1fr)); gap: 2px; }
+  .mark { display: inline-block; position: relative; width: 15px; height: 15px; flex: none; }
+  .tiles .mark { width: min(100%, 11px); height: auto; aspect-ratio: 1; }
   .mark[data-stage="street"] { background: var(--street); }
   .mark[data-stage="city"] { background: var(--city); border-radius: 50%; }
-  .mark[data-stage="state"] { background: var(--state); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-  .mark[data-stage="erased"] { border: 1px solid var(--erased); }
+  .mark[data-stage="state"] { background: #5B7FC6; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .mark[data-stage="state"]::after {
+    content: ""; position: absolute; inset: 0;
+    background: var(--state); clip-path: polygon(50% 26%, 84% 88%, 16% 88%);
+  }
+  .mark[data-stage="erased"] { border: 1.5px solid #8FAAE0; }
   .mark[data-stage="hold"] { background: var(--hold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   .legend { display: flex; list-style: none; flex-wrap: wrap; gap: 3px 13px; padding: 0; margin: 0; }
   .legend li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -220,6 +224,12 @@
     overflow-wrap: anywhere;
   }
   .source p { margin-top: 7px; color: var(--muted); }
+  .note { margin-top: 6px; color: var(--muted); }
+  .group-notes { margin: 10px 0 0; color: var(--muted); }
+  .group-notes div { margin-top: 3px; }
+  .group-notes dt { display: inline; font-weight: 650; color: var(--ink); }
+  .group-notes dt::after { content: ":"; }
+  .group-notes dd { display: inline; margin: 0 0 0 4px; }
   .sr {
     position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
@@ -249,7 +259,7 @@
   <header class="top" id="repo">
     <h1>Forgetting DB</h1>
     <a class="repo" href="https://github.com/Driedsandwich/forgettingdb">Open repo</a>
-    <p>Addresses lose precision over time for inactive members, until scheduled deletion.</p>
+    <p>Addresses lose precision over time for inactive members, until scheduled erasure.</p>
   </header>
 
   <section class="retention" aria-labelledby="retention-title">
@@ -280,6 +290,7 @@
           <dl id="hover-values"></dl>
         </div>
       </figure>
+      <p class="note" id="plot-note"></p>
       <details>
         <summary>Show as table</summary>
         <table>
@@ -293,16 +304,21 @@
       <h2 id="members-title"></h2>
       <div class="cohorts" id="cohorts"></div>
       <ul class="legend" id="legend"></ul>
+      <dl class="group-notes">
+        <div><dt>Returned after notice</dt><dd>stopped using the app, got the 48-hour erase notice, then came back, so the erase was cancelled.</dd></div>
+        <div><dt>Exercised a right</dt><dd>used one of their data rights; like a visit, this restarts their clock.</dd></div>
+      </dl>
     </section>
   </div>
 
   <footer class="bottom">
     <section aria-labelledby="notices-title">
-      <h3 id="notices-title">Deletion notices</h3>
+      <h3 id="notices-title">Erase notices</h3>
       <dl class="notices">
         <div><dt>48-hour erase notices sent so far</dt><dd id="notices-sent"></dd></div>
         <div><dt>Came back after notice — erase cancelled</dt><dd id="notices-cancelled"></dd></div>
       </dl>
+      <p class="note" id="notice-note"></p>
     </section>
     <section aria-labelledby="policy-title">
       <h3 id="policy-title">TOML policy excerpt</h3>
@@ -341,7 +357,7 @@ const starts = data.retention_days;
 timeline.style.gridTemplateColumns = starts.slice(1)
   .map((day, index) => `minmax(0, ${day - starts[index]}fr)`)
   .concat("clamp(68px, 11vw, 136px)").join(" ");
-for (const [index, label] of ["Street", "City", "State", "Deleted"].entries()) {
+for (const [index, label] of ["Street", "City", "State", "Erased"].entries()) {
   const band = element("div");
   band.className = "band";
   const name = element("span", label);
@@ -396,6 +412,22 @@ for (const day of data.milestone_days) {
   byId("milestones").append(row);
 }
 byId("policy").textContent = data.policy_excerpt;
+const groupCount = (id) => data.groups.filter((group) => group.id === id).reduce((sum, group) => sum + group.count, 0);
+const activeCount = groupCount("daily") + groupCount("monthly");
+const holdCount = groupCount("hold");
+const finalKept = data.daily[last].street_counts.fade_erase;
+if (activeCount + holdCount === finalKept) {
+  byId("plot-note").textContent = `Forgetting DB ends with ${format.format(finalKept)} street addresses: ` +
+    `${format.format(activeCount)} members who still use the app, plus ${format.format(holdCount)} on legal hold.`;
+} else {
+  byId("plot-note").hidden = true;
+}
+const firstNotice = data.daily.findIndex((frame) => frame.notices_sent > 0);
+if (firstNotice > 0) {
+  byId("notice-note").textContent = `Notices start on ${dayLabel(firstNotice)}, 48 hours before the first 3-year erase.`;
+} else {
+  byId("notice-note").hidden = true;
+}
 byId("last-label").textContent = dayLabel(last);
 
 const canvas = byId("chart");
@@ -487,10 +519,12 @@ function drawChart() {
   const chartTicks = data.milestone_days.slice(0, -1);
   for (const tick of chartTicks) {
     line(x(tick), bottom, x(tick), bottom + 5, "#414957");
-    chart.fillText(width < 485 ? format.format(tick) : dayLabel(tick), x(tick), bottom + 16);
+    chart.fillText(tick === 0 ? dayLabel(0) : format.format(tick), x(tick), bottom + 16);
   }
   line(right, bottom, right, bottom + 5, "#414957");
-  chart.fillText(dayLabel(last), right, bottom + 35);
+  chart.fillStyle = "#414957";
+  chart.fillText(`${dayLabel(last)} (end)`, Math.min(right, width - chart.measureText(`${dayLabel(last)} (end)`).width / 2 - 2), bottom + 35);
+  chart.fillStyle = ink;
 
   for (const [index, item] of series.entries()) {
     chart.lineWidth = item.width;
@@ -516,23 +550,29 @@ function drawChart() {
     });
   }
 
-  const current = series.map((item) => ({item, y: y(values[item.id])}));
+  const current = [];
+  for (const item of series) {
+    const shared = current.find((tag) => tag.value === values[item.id]);
+    if (shared) shared.items.push(item);
+    else current.push({items: [item], value: values[item.id], y: y(values[item.id])});
+  }
   fitLabels(current, top + 2, bottom - 12, 25);
   const cursorX = x(day);
   const tagLeft = cursorX > (left + right) / 2 ? cursorX - 54 : cursorX + 7;
-  for (const {item, y: anchor, at} of current) {
-    line(cursorX, anchor, tagLeft + (tagLeft < cursorX ? 47 : 0), at, item.color);
-    chart.fillStyle = item.color;
+  for (const {items, value, y: anchor, at} of current) {
+    const color = items.length > 1 ? ink : items[0].color;
+    line(cursorX, anchor, tagLeft + (tagLeft < cursorX ? 47 : 0), at, color);
+    chart.fillStyle = items[items.length - 1].color;
     chart.beginPath();
     chart.arc(cursorX, anchor, 4, 0, Math.PI * 2);
     chart.fill();
     chart.fillStyle = "#FEFEFE";
     chart.fillRect(tagLeft, at - 10, 47, 20);
-    chart.strokeStyle = item.color;
+    chart.strokeStyle = color;
     chart.strokeRect(tagLeft, at - 10, 47, 20);
     chart.textAlign = "center";
     chart.fillStyle = ink;
-    chart.fillText(format.format(values[item.id]), tagLeft + 23.5, at);
+    chart.fillText(format.format(value), tagLeft + 23.5, at);
   }
 }
 
