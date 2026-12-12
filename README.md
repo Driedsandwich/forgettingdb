@@ -14,7 +14,7 @@ Validation includes **27 passing unit tests**, raw-file forensic checks in SQLit
 
 India's Digital Personal Data Protection Rules, 2025 were published as G.S.R. 846(E) on 13 November 2025. Under Rule 1(4), Rules 3 and 5–16 come into force eighteen months after publication, in May 2027.
 
-Rule 8(1) and the Third Schedule specify three-year erasure for the corresponding purposes of these covered classes:
+Rule 8(1) and the Third Schedule set a three-year erasure period for data that these classes of platform process for the purposes the Schedule lists:
 
 | Class | Registered users in India |
 | --- | --- |
@@ -22,7 +22,7 @@ Rule 8(1) and the Third Schedule specify three-year erasure for the correspondin
 | Online gaming intermediaries | At least 50 lakh |
 | Social media intermediaries | At least 2 crore |
 
-The three-year period runs from the latest of the user's last approach, last exercise of rights, or commencement of the Rules. Retention required by another law is an exception. Account access and virtual tokens issued by the platform are excluded from the listed purposes.
+The three-year period runs from the latest of three dates: the user's last approach to the platform for that purpose (the demo treats each visit as one), their last exercise of a data right, or commencement of the Rules. Retention required by another law is an exception. Letting users access their account and use virtual tokens issued by the platform are not among the listed purposes, so this schedule does not reach data kept only for those.
 
 Rule 8(2) requires informing the user at least 48 hours before erasure, allowing login or other contact before the deadline. Rule 8(3) requires processing logs to be retained for at least one year.
 
@@ -62,7 +62,7 @@ After `python3 -m pip install .`, the same commands run as `forgettingdb check-p
 
 ## Rules in TOML
 
-Rule 8(3) asks for processing logs to be kept for at least one year. The example's `min_retention = "1y"` is a separate, cautious reading of that rule: nothing fades or is erased within one calendar year of the last processing. The intermediate fade steps are engineering choices.
+Rule 8(3) asks for processing logs to be kept for at least one year. The example adds its own one-year floor, `min_retention = "1y"`: nothing in a member's row fades or is erased within one calendar year of the last time that member's data was processed. This floor is a cautious design choice prompted by Rule 8(3), not a requirement of it. The intermediate fade steps are engineering choices too.
 
 The demo replays `examples/policy.toml`. The package ships an identical copy so that `demo` also works after `pip install`, and a test checks that the two files match:
 
@@ -113,7 +113,7 @@ Periods use calendar years and months, such as `"1y"` and `"6m"`. Adding one yea
 | `bucket` | Round a number down to a configured width. |
 | `keep_prefix` | Keep the first n characters. |
 
-`check-policy` rejects a step earlier than `min_retention`. The example's one-year setting is a reading of Rule 8(3); it is not a general legal determination about when every field may be changed. An early six-month phone-number step was rejected by this check. Separately, `log_retention` controls how long audit entries are kept; values shorter than one year are rejected.
+`check-policy` rejects a step earlier than `min_retention`. The example's one-year setting is a reading of Rule 8(3); it is not a general legal determination about when every field may be changed. For example, a draft policy that faded phone numbers after six months was rejected by this check. Separately, `log_retention` controls how long audit entries are kept; values shorter than one year are rejected.
 
 All four example policies pass validation: `examples/policy.toml`, `examples/ecommerce.toml`, `examples/gaming.toml` and `examples/social.toml`. The last three correspond to the Third Schedule classes.
 
@@ -126,7 +126,7 @@ Run the commands below with `PYTHONPATH=src python3 -m forgettingdb` from the re
 | `sweep --db DB --policy POLICY [--now ISO8601] [--notice-out FILE] [--json]` | Apply due changes. `--notice-out` appends each notice as one JSON line; otherwise notices only go to the audit log. In WAL mode, also run a TRUNCATE checkpoint and report its result. |
 | `status --db DB --policy POLICY --subject ID [--json]` | Show current levels and lifecycle dates for one subject. |
 | `preview --db DB --policy POLICY --days N [--json]` | Project future changes without writing. |
-| `exposure --db DB --policy POLICY [--json]` | Count active subjects by level, and level-zero subjects that still hold a value. |
+| `exposure --db DB --policy POLICY [--json]` | For each field, count subjects not yet erased at each level (0 = no fade step applied yet) and how many level-0 subjects still hold a value. |
 | `check-policy --policy POLICY [--json]` | Validate the TOML without opening a database. |
 | `demo --out DIR [--json]` | Run the example demo and write `index.html` and `demo_data.json`. |
 | `describe --json` | Describe every command, its options and JSON output for AI agents. |
@@ -231,7 +231,7 @@ The demo uses **1,000 example members**, with IDs only and no names, city and st
 | Legal hold | 20 | Stop, but their rows are on legal hold. |
 | Exercised a right | 70 | Stop, then use a data right once between days 300 and 550, which restarts their clock. |
 
-The same roster is replayed day by day under three policies: **Keep everything**, **Erase at 3 years only** and **Forgetting DB (fade + erase)**. The erase-only policy represents the legal-minimum shape used in the comparison; it is not a compliance determination.
+The same roster is replayed day by day under three policies: **Keep everything**, **Erase at 3 years only** and **Forgetting DB (fade + erase)**. The erase-only policy keeps full detail until the three-year erasure date, with no earlier fading; it is a comparison baseline, not a compliance determination.
 
 Day 0 is **13 May 2027**, the example commencement date. The replay ends on day **1,156, 12 July 2030**. Because 29 February 2028 falls within the replay, the calendar anniversaries are days **366, 731 and 1,096**.
 
@@ -267,7 +267,7 @@ The page is one static HTML file with no external requests. It includes:
 - A day slider with play; the default view is day 548.
 - A three-line chart of street-level addresses exposed on each day.
 - A 1,000-cell grid whose shapes and colours both mark each stage.
-- Notes that explain the final 220, the two less obvious groups and the first notice day, all computed from the data.
+- Notes that explain the final 220, the "Returned after notice" and "Exercised a right" groups, and the first notice day, all computed from the data.
 - A table view.
 
 At 1,920, 1,045 and 390 px wide the page has no horizontal overflow and no text below 15 px. Regenerating it from the fixed seed gives byte-identical files in about 13 seconds.
