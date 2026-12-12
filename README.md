@@ -129,7 +129,7 @@ Run the commands below with `PYTHONPATH=src python3 -m forgettingdb` from the re
 | `exposure --db DB --policy POLICY [--json]` | For each field, count subjects not yet erased at each level (0 = no fade step applied yet) and how many level-0 subjects still hold a value. |
 | `check-policy --policy POLICY [--json]` | Validate the TOML without opening a database. |
 | `demo --out DIR [--json]` | Run the example demo and write `index.html` and `demo_data.json`. |
-| `describe --json` | Describe every command, its options and JSON output for AI agents. |
+| `describe [--json]` | Describe every command, its options and JSON output for AI agents. |
 
 | Exit code | Meaning |
 | --- | --- |
@@ -162,7 +162,7 @@ def record_login_and_sweep(db_path, subject_id, on_notice):
 
 The callback signature is `on_notice(subject_id, erase_at)`. Return a truthy value only when the application has sent the notice. A falsy return or exception records `notice_failed` and causes a retry on the next sweep. The function accepts this callback from the application; it does not implement message delivery itself.
 
-`touch(subject_id, kind)` accepts `"login"`, `"use"` or `"rights"`; it records the user's return and cancels a pending notice cycle. `processed(subject_id)` records the application's own processing without moving the activity clock.
+`touch(subject_id, kind="use")` accepts `"login"`, `"use"` or `"rights"`; it records the user's return and cancels a pending notice cycle. `processed(subject_id)` records the application's own processing without moving the activity clock.
 
 The opening signature is `FadeStore.open(db_path, policy_path, clock=None, on_notice=None, journal_mode="delete", *, read_only=False)`. Other entry points are `sweep(now=None)`, `status(subject_id)`, `preview(days, now=None)`, `exposure()`, `close()`, `load_policy(path)` and `PolicyError`.
 
