@@ -8,17 +8,17 @@
 <style>
   :root {
     color-scheme: light;
-    --paper: #FEFEFE;
-    --ink: #020619;
+    --paper: #F6FAFC;
+    --ink: #03030B;
     --muted: #414957;
-    --rule: #9AA4B5;
-    --soft: #DCE3ED;
-    --street: #2053B5;
-    --city: #6A92DA;
-    --state: #BDD1F3;
-    --erased: #AFC6F0;
-    --hold: #B46E07;
-    --blue: #0045F0;
+    --rule: #98A9AE;
+    --soft: #D9E4E6;
+    --street: #0B6B66;
+    --city: #57A29E;
+    --state: #B3D9D8;
+    --erased: #ADBFC8;
+    --hold: #AB560B;
+    --blue: #037566;
     font: 15px/1.45 system-ui, sans-serif;
     background: var(--paper);
     color: var(--ink);
@@ -50,7 +50,7 @@
     text-decoration: none;
   }
   .repo { padding: 8px 14px; white-space: nowrap; }
-  .repo:hover, .play:hover { background: #EDF2FC; }
+  .repo:hover, .play:hover { background: #E6F2F1; }
   .retention, .analysis, .bottom { border-top: 1px solid var(--rule); }
   .retention { padding: 17px 0 19px; }
   .retention h2 span { font-weight: 450; color: var(--muted); }
@@ -179,7 +179,7 @@
     border: 1px solid var(--ink);
     border-radius: 6px;
     padding: 8px 10px;
-    box-shadow: 0 4px 12px #02061920;
+    box-shadow: 0 4px 12px #03030B20;
     pointer-events: none;
   }
   .hover dl { display: grid; grid-template-columns: auto auto; gap: 1px 10px; margin: 3px 0 0; }
@@ -193,12 +193,12 @@
   .tiles .mark { width: min(100%, 11px); height: auto; aspect-ratio: 1; }
   .mark[data-stage="street"] { background: var(--street); }
   .mark[data-stage="city"] { background: var(--city); border-radius: 50%; }
-  .mark[data-stage="state"] { background: #5B7FC6; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .mark[data-stage="state"] { background: #3F8A86; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
   .mark[data-stage="state"]::after {
     content: ""; position: absolute; inset: 0;
     background: var(--state); clip-path: polygon(50% 26%, 84% 88%, 16% 88%);
   }
-  .mark[data-stage="erased"] { border: 1.5px solid #8FAAE0; }
+  .mark[data-stage="erased"] { border: 1.5px solid #8AA3AE; }
   .mark[data-stage="hold"] { background: var(--hold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
   .legend { display: flex; list-style: none; flex-wrap: wrap; gap: 3px 13px; padding: 0; margin: 0; }
   .legend li { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -218,7 +218,7 @@
     padding: 9px 12px;
     border: 1px solid var(--soft);
     border-radius: 6px;
-    background: #F2F5FB;
+    background: #EEF5F6;
     font: 15px/1.4 ui-monospace, monospace;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -343,9 +343,9 @@ const format = new Intl.NumberFormat("en");
 const dayLabel = (day) => `Day ${format.format(day)}`;
 const stages = {street: "Street", city: "City", state: "State", erased: "Erased", hold: "Legal hold"};
 const series = [
-  {id: "keep", name: "Keep everything", lines: ["Keep everything"], color: "#545762", width: 2, dash: []},
-  {id: "erase_only", name: "Erase at 3 years only", lines: ["Erase at 3 years", "only"], color: "#C46C17", width: 2, dash: [6, 4]},
-  {id: "fade_erase", name: "Forgetting DB (fade + erase)", lines: ["Forgetting DB", "(fade + erase)"], color: "#0045F0", width: 4, dash: []},
+  {id: "keep", name: "Keep everything", lines: ["Keep everything"], color: "#1B3555", width: 2, dash: []},
+  {id: "erase_only", name: "Erase at 3 years only", lines: ["Erase at 3 years", "only"], color: "#CC6015", width: 2, dash: [6, 4]},
+  {id: "fade_erase", name: "Forgetting DB (fade + erase)", lines: ["Forgetting DB", "(fade + erase)"], color: "#037566", width: 4, dash: []},
 ];
 
 function element(tag, text = "") {
@@ -504,7 +504,7 @@ function resizeChart() {
 function drawChart() {
   const {width, height, left, right, top, bottom, x, y, paths} = bounds;
   const values = data.daily[day].street_counts;
-  const ink = "#020619";
+  const ink = "#03030B";
   chart.clearRect(0, 0, width, height);
   chart.textBaseline = "middle";
   chart.font = "15px system-ui";
@@ -513,7 +513,7 @@ function drawChart() {
   chart.fillStyle = ink;
   for (let part = 0; part <= 5; part++) {
     const value = topCount * part / 5;
-    line(left - 4, y(value), right, y(value), part === 0 ? "#414957" : "#DCE3ED");
+    line(left - 4, y(value), right, y(value), part === 0 ? "#414957" : "#D9E4E6");
     chart.fillText(format.format(value), left - 7, y(value));
   }
   line(left, top, left, bottom, "#414957");
@@ -568,7 +568,7 @@ function drawChart() {
     chart.beginPath();
     chart.arc(cursorX, anchor, 4, 0, Math.PI * 2);
     chart.fill();
-    chart.fillStyle = "#FEFEFE";
+    chart.fillStyle = "#F6FAFC";
     chart.fillRect(tagLeft, at - 10, 47, 20);
     chart.strokeStyle = color;
     chart.strokeRect(tagLeft, at - 10, 47, 20);
